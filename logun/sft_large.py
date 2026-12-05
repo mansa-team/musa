@@ -89,10 +89,10 @@ if args.resume:
 
     resume = str(target) if checkpoint and target.exists() else None
 
-tokenizer = AutoTokenizer.from_pretrained(model_name, revision="dapt-large", cache_dir=str(CACHE), use_fast=True)
+tokenizer = AutoTokenizer.from_pretrained(model_name, revision="dapt", cache_dir=str(CACHE), use_fast=True)
 model = AutoModelForSequenceClassification.from_pretrained(
     model_name,
-    revision="dapt-large",
+    revision="dapt",
     cache_dir=str(CACHE),
     trust_remote_code=True,
     num_labels=3,
