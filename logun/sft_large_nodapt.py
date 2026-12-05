@@ -142,7 +142,7 @@ training_args = TrainingArguments(
     seed=config['seed'],
 
     logging_steps=15,
-    eval_strategy="steps", eval_steps=15,
+    eval_strategy="steps", eval_steps=150,
     save_steps=150, save_total_limit=3,
     
     push_to_hub=False,
