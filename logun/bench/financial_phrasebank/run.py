@@ -33,6 +33,7 @@ MODELS = [
     ("norberto-base-sft", "Itau-Unibanco/NorBERTo-base|heitorrosa/logun-base|norberto/sft", None),
     ("modernbert-pt-hplt-base", "eliasjacob/ModernBERT-base-portuguese", None),
     ("modernbert-pt-hplt-large", "eliasjacob/ModernBERT-large-portuguese", None),
+    ("logun-large-dapt", "heitorrosa/logun-large@dapt", None),
 ]
 
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")

@@ -6,8 +6,7 @@ from pathlib import Path
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
-CONFIG = yaml.safe_load(
-    (Path(__file__).resolve().parent.parent.parent / "config.yaml").read_text(encoding="utf-8"))
+CONFIG = yaml.safe_load((Path(__file__).resolve().parent.parent.parent / "config.yaml").read_text(encoding="utf-8"))
 
 
 SEED = CONFIG["seed"]
