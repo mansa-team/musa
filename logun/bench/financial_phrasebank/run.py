@@ -28,12 +28,13 @@ MODELS = [
     ("norberto-large", "Itau-Unibanco/NorBERTo-large", None),
     ("logun-base-dapt", "heitorrosa/logun-base@dapt", None),
     ("logun-base-sft", "heitorrosa/logun-base", None),
+    ("logun-large-dapt", "heitorrosa/logun-large@dapt", None),
     ("finbert-ptbr", "lucas-leme/FinBERT-PT-BR", None),
     ("deb3rta-base", "higopires/DeB3RTa-base", {"hidden_size": 384, "intermediate_size": 1536}),
     ("norberto-base-sft", "Itau-Unibanco/NorBERTo-base|heitorrosa/logun-base|norberto/sft", None),
+    ("norberto-large-sft", "Itau-Unibanco/NorBERTo-large|heitorrosa/logun-large|norberto/sft/sft", None),
     ("modernbert-pt-hplt-base", "eliasjacob/ModernBERT-base-portuguese", None),
     ("modernbert-pt-hplt-large", "eliasjacob/ModernBERT-large-portuguese", None),
-    ("logun-large-dapt", "heitorrosa/logun-large@dapt", None),
 ]
 
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")

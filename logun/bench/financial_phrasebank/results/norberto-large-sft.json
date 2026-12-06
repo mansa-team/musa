@@ -1,0 +1,30 @@
+{
+  "model": "Itau-Unibanco/NorBERTo-large|heitorrosa/logun-large|norberto/sft/sft",
+  "acc": 0.9358101487159729,
+  "f1": 0.939453408760048,
+  "confusion_matrix": [
+    [
+      593,
+      5,
+      6
+    ],
+    [
+      10,
+      2748,
+      120
+    ],
+    [
+      2,
+      168,
+      1193
+    ]
+  ],
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "latencyMs": {
+    "classifyPerText": 130.64
+  }
+}
