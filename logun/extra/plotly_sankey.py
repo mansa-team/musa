@@ -2,32 +2,33 @@
 
 Reads DAPT numbers live from logun/dataset/data/output/*.json; SFT counts
 are baked-in run records (translate/ data files are not on disk).
-Writes logun/extra/sft_flow.png + logun/extra/dapt_flow.png.
+Writes logun/extra/flow-sft.png + logun/extra/flow-dapt.png.
 """
 import json
 import logging
 import os
 
+import plot_style as ps
 import plotly.graph_objects as go
 
 logger = logging.getLogger(__name__)
 
 EXTRA_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(os.path.dirname(EXTRA_DIR), "dataset", "data", "output")
-SFT_PNG = os.path.join(EXTRA_DIR, "sft_flow.png")
-DAPT_PNG = os.path.join(EXTRA_DIR, "dapt_flow.png")
+SFT_PNG = os.path.join(EXTRA_DIR, "flow-sft.png")
+DAPT_PNG = os.path.join(EXTRA_DIR, "flow-dapt.png")
 
-BLUE = "rgba(70, 130, 180, 0.55)"
-GREEN = "rgba(84, 160, 110, 0.55)"
-AMBER = "rgba(220, 160, 60, 0.55)"
-GREY = "rgba(150, 150, 150, 0.45)"
-RED = "rgba(200, 90, 90, 0.45)"
+BLUE = ps.SANKEY_BLUE
+GREEN = ps.SANKEY_GREEN
+AMBER = ps.SANKEY_AMBER
+GREY = ps.SANKEY_GREY
+RED = ps.SANKEY_RED
 
 
-INK = "#2f6fb2"          # main-stream blue (marin-style monochrome)
-PAPER_LOSS = "#9aa0a6"    # loss / side-stream grey
-KEEP = "#3d9970"          # deliverable green
-DROP = "#c46a5a"          # rejected red
+INK = ps.INK              # main-stream blue (marin-style monochrome)
+PAPER_LOSS = ps.PAPER     # loss / side-stream grey
+KEEP = ps.KEEP           # deliverable green
+DROP = ps.DROP           # rejected red
 
 
 def sankey(nodes, xs, ys, sources, targets, values, colors, nodeColors,
@@ -36,13 +37,13 @@ def sankey(nodes, xs, ys, sources, targets, values, colors, nodeColors,
         arrangement="freeform",
         node=dict(label=nodes, x=xs, y=ys, pad=22, thickness=20,
                   color=nodeColors,
-                  line=dict(color="rgba(0,0,0,0)", width=0)),
+                  line=dict(color=ps.TRANSPARENT, width=0)),
         link=dict(source=sources, target=targets, value=values, color=colors),
     ))
-    fig.update_layout(title=dict(text=title, font=dict(size=24, color="#0f0f0f")),
-                      font=dict(size=18, color="#0f0f0f"),
+    fig.update_layout(title=dict(text=title, font=dict(size=ps.SANKEY_TITLE_SIZE, color=ps.INK_TEXT)),
+                      font=dict(size=ps.SANKEY_FONT_SIZE, color=ps.INK_TEXT),
                       margin=dict(l=10, r=30, t=50, b=10),
-                      width=1400, height=700)
+                      width=ps.SANKEY_SIZE[0], height=ps.SANKEY_SIZE[1])
     fig.write_image(out, scale=2)
     print(f"Saved {out}")
 

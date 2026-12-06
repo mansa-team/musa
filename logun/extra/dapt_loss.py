@@ -2,10 +2,8 @@ import glob
 import json
 import logging
 import os
-import matplotlib
-from matplotlib import pyplot as plt
+import plot_style as ps
 
-matplotlib.use("Agg")
 logger = logging.getLogger(__name__)
 
 
@@ -49,25 +47,25 @@ def loadLossCurve(statePath: str) -> tuple[list[float], list[float]]:
 
 
 def plotStates(states: list[str], outDir: str) -> str:
-    for statePath in states:
+    fig, (ax,) = ps.newFigure()
+    for i, statePath in enumerate(states):
         epochs, losses = loadLossCurve(statePath,)
         label = os.path.basename(os.path.dirname(statePath,),)
-        plt.plot(
+        ps.lossPanel(
+            ax,
             epochs,
             losses,
+            ps.variant(ps.LINEAGE_COLORS["DAPT-base"], i, len(states)),
             label=label,
+            title="DAPT training loss (logun-base-250M)",
+            ylabel="loss",
         )
-    plt.xlabel("epoch",)
-    plt.ylabel("loss",)
-    plt.title("DAPT training loss (logun-base-250M)",)
-    plt.legend()
-    plt.tight_layout()
+    ax.legend()
     pngPath = os.path.join(
         outDir,
-        "dapt_loss.png",
+        "dapt-base-loss.png",
     )
-    plt.savefig(pngPath,)
-    plt.close()
+    ps.save(fig, pngPath)
     return pngPath
 
 

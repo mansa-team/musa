@@ -2,10 +2,7 @@ import json
 import logging
 import os
 import textwrap
-import matplotlib
-import matplotlib.pyplot as plt
-
-matplotlib.use("Agg")
+import plot_style as ps
 logger = logging.getLogger(__name__)
 
 SPLIT_PATH = os.path.join(
@@ -17,7 +14,7 @@ SPLIT_PATH = os.path.join(
 )
 CATEGORIES_PLOT = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
-    "split_categories.png",
+    "split-categories.png",
 )
 TOP_N = 10
 
@@ -86,18 +83,18 @@ def topCategories(totals: dict, selected: dict) -> tuple:
 def panelDumbbell(ax, labels, totalShare, selShare, colors) -> None:
     yPos = list(range(len(labels)))[::-1]
     for y, tot, sel, color in zip(yPos, totalShare, selShare, colors):
-        ax.plot([tot, sel], [y, y], color="#bbbbbb", linewidth=2.0, zorder=1)
-        ax.scatter(tot, y, color="#888888", s=70, zorder=2)
-        ax.scatter(sel, y, color=color, s=70, zorder=3, edgecolor="white", linewidth=0.8)
+        ax.plot([tot, sel], [y, y], color=ps.LIGHT, linewidth=2.0, zorder=1)
+        ax.scatter(tot, y, color=ps.NEUTRAL, s=70, zorder=2)
+        ax.scatter(sel, y, color=color, s=70, zorder=3, edgecolor=ps.WHITE, linewidth=0.8)
 
     ax.set_yticks(yPos)
-    ax.set_yticklabels(labels, fontsize=9)
-    ax.set_xlabel("share")
+    ax.set_yticklabels(labels)
+    ps.style(ax, xlabel="share")
     ax.set_title("Full-pool vs selected share per category", loc="left")
-    ax.grid(axis="x", color="#eeeeee", zorder=0)
-    ax.scatter([], [], color="#888888", s=70, label="full pool")
-    ax.scatter([], [], color="#3366cc", s=70, label="selected")
-    ax.legend(loc="lower right", fontsize=9, frameon=False)
+    ax.grid(axis="x", zorder=0)
+    ax.scatter([], [], color=ps.NEUTRAL, s=70, label="full pool")
+    ax.scatter([], [], color=ps.INK, s=70, label="selected")
+    ax.legend(loc="lower right", frameon=False)
 
 
 if __name__ == "__main__":
@@ -109,16 +106,14 @@ if __name__ == "__main__":
     )
     os.makedirs(os.path.dirname(CATEGORIES_PLOT), exist_ok=True)
 
-    cmap = plt.get_cmap("tab20")
-    colors = [cmap(i % 20) for i in range(len(labels))]
+    colors = [ps.variant(ps.INK, i, len(labels)) for i in range(len(labels))]
     if labels[-1] == "Other":
-        colors[-1] = (0.7, 0.7, 0.7, 1.0)
+        colors[-1] = ps.LIGHT
 
-    fig, ax = plt.subplots(figsize=(12, 8))
+    fig, (ax,) = ps.newFigure()
     panelDumbbell(ax, labels, totalShare, selShare, colors)
 
-    fig.suptitle("DSIR: full pool vs selected by category", fontsize=16)
-    fig.tight_layout(rect=(0, 0, 1, 0.98))
-    fig.savefig(CATEGORIES_PLOT, dpi=220)
+    fig.suptitle("DSIR: full pool vs selected by category", fontsize=ps.TITLE_SIZE)
+    ps.save(fig, CATEGORIES_PLOT, rect=(0, 0, 1, 0.98))
 
     print(f"Saved {CATEGORIES_PLOT}")

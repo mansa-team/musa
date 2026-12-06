@@ -3,15 +3,13 @@ import json
 import sys
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+import plot_style as ps
 from huggingface_hub import hf_hub_download, list_repo_files
 
 REPO = "heitorrosa/logun-base"
 LINEAGES = {
-    "logun": {"run": "sft", "title": "Logun-base SFT (DAPT)", "outPrefix": ""},
-    "norberto": {"run": "norberto/sft", "title": "NorBERTo-base SFT (no DAPT)", "outPrefix": "norberto-"},
+    "logun": {"run": "sft", "title": "Logun-base SFT (DAPT)", "outPrefix": "logun-base-"},
+    "norberto": {"run": "norberto/sft", "title": "NorBERTo-base SFT (no DAPT)", "outPrefix": "norberto-base-"},
 }
 _key = sys.argv[1] if len(sys.argv) > 1 else "logun"
 if _key not in LINEAGES:
@@ -21,17 +19,7 @@ RUN = LINEAGE["run"]
 GA, W = 16, 20
 OUT = Path(__file__).resolve().parent
 OUT.mkdir(parents=True, exist_ok=True)
-
-
-def roll(xs, w):
-    return [sum(xs[max(0, i - w + 1):i + 1]) / len(xs[max(0, i - w + 1):i + 1])
-            for i in range(len(xs))]
-
-
-def star(ax, x, y, c="red", size=15):
-    ax.plot(x, y, marker="*", markersize=size, color=c,
-            markeredgecolor="black", markeredgewidth=0.7,
-            linestyle="None", zorder=5)
+COLOR = ps.LINEAGE_COLORS["Logun-base" if _key == "logun" else "NorBERTo-base"]
 
 
 def main():
@@ -64,39 +52,28 @@ def main():
     print(f"MIN train_loss_true={min(t[1] for t in tr):.4f} "
           f"min_eval_loss={min(t[1] for t in evl):.4f}" if evl else "", flush=True)
 
-    fig, ax = plt.subplots()  # (a) F1 vs steps, linear x
+    fig, (ax,) = ps.newFigure()  # (a) F1 vs steps, linear x
     xs, ys = zip(*evf)
-    ax.plot(xs, ys, marker="o", markersize=3, color="C2", label=f"best macro-F1 {best[1]:.4f}")
-    star(ax, best[0], best[1], "C2")
-    ax.set_xlabel("Optimizer steps")
-    ax.set_ylabel("Eval macro-F1")
-    ax.set_title(LINEAGE["title"])
-    ax.grid(True, alpha=0.3)
-    ax.legend(fontsize=8)
-    fig.tight_layout()
-    fig.savefig(OUT / (LINEAGE["outPrefix"] + "hero_f1_vs_steps.png"), dpi=150)
-    plt.close(fig)
-    print("saved hero_f1_vs_steps.png", flush=True)
+    ps.f1Panel(ax, xs, ys, COLOR, label=f"best macro-F1 {best[1]:.4f}",
+               title=LINEAGE["title"])
+    ps.star(ax, best[0], best[1], COLOR)
+    ax.legend()
+    ps.save(fig, OUT / (LINEAGE["outPrefix"] + "hero-f1-vs-steps.png"))
+    print("saved hero-f1-vs-steps.png", flush=True)
 
-    fig, ax = plt.subplots()  # (b) loss vs epochs, linear y
-    xe = [t[2] for t in tr]
-    yl = [t[1] for t in tr]
-    ax.plot(xe, yl, marker="o", markersize=2, linestyle="None", alpha=0.15, color="C2")
-    ax.plot(xe, roll(yl, W), linewidth=2, color="C2", label=f"train (mean{W})")
-    ax.plot([t[0] for t in evl], [t[1] for t in evl], marker="s", markersize=4,
-            linewidth=1, linestyle="--", color="C2", label="eval")
+    fig, (ax,) = ps.newFigure()  # (b) loss vs epochs, linear y
+    ps.lossPanel(ax, [t[2] for t in tr], [t[1] for t in tr], COLOR,
+                 label=f"train (mean{W})", smooth=W,
+                 evalEpochs=[t[0] for t in evl],
+                 evalLosses=[t[1] for t in evl], evalLabel="eval",
+                 title=LINEAGE["title"],
+                 ylabel="Loss (train loss_true = logged/16; eval eval_loss)")
     m = [t for t in evl if t[2] == best[0]]
     if m:
-        star(ax, m[0][0], m[0][1], "C2")
-    ax.set_xlabel("Epochs")
-    ax.set_ylabel("Loss (train loss_true = logged/16; eval eval_loss)")
-    ax.set_title(LINEAGE["title"])
-    ax.legend(fontsize=8)
-    ax.grid(True, alpha=0.3)
-    fig.tight_layout()
-    fig.savefig(OUT / (LINEAGE["outPrefix"] + "hero_loss_vs_epochs_smooth.png"), dpi=150)
-    plt.close(fig)
-    print("saved hero_loss_vs_epochs_smooth.png", flush=True)
+        ps.star(ax, m[0][0], m[0][1], COLOR)
+    ax.legend()
+    ps.save(fig, OUT / (LINEAGE["outPrefix"] + "hero-loss-vs-epochs.png"))
+    print("saved hero-loss-vs-epochs.png", flush=True)
 
 
 if __name__ == "__main__":
