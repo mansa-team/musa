@@ -90,8 +90,11 @@ def loadEncoder(modelId: str, configOverrides: dict | None = None) -> tuple:
         PeftConfig.from_pretrained(adapterRepo, subfolder=adapterSub, token=TOKEN)
         weights = hf_hub_download(adapterRepo, "adapter_model.safetensors", subfolder=adapterSub, token=TOKEN)
         adapterDir = os.path.dirname(weights)
-        tokenizer = AutoTokenizer.from_pretrained(baseId, token=TOKEN)
-        base = AutoModel.from_pretrained(baseId, token=TOKEN)
+        baseRepo, baseSep, baseRev = baseId.rpartition("@")
+        baseKw = {"revision": baseRev} if baseSep and "/" not in baseRev and baseRepo else {}
+        baseHub = baseRepo if baseKw else baseId
+        tokenizer = AutoTokenizer.from_pretrained(baseHub, token=TOKEN, **baseKw)
+        base = AutoModel.from_pretrained(baseHub, token=TOKEN, **baseKw)
         model = PeftModel.from_pretrained(
             base,
             adapterDir,
