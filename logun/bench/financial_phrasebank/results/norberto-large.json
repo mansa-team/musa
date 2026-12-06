@@ -1,0 +1,31 @@
+{
+  "slug": "norberto-large",
+  "model": "Itau-Unibanco/NorBERTo-large",
+  "acc": 0.9168214797973633,
+  "f1": 0.9163799272005978,
+  "confusion_matrix": [
+    [
+      571,
+      21,
+      12
+    ],
+    [
+      12,
+      2732,
+      134
+    ],
+    [
+      10,
+      214,
+      1139
+    ]
+  ],
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "latencyMs": {
+    "classifyPerText": 32.73
+  }
+}

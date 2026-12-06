@@ -1,0 +1,31 @@
+{
+  "slug": "norberto-base",
+  "model": "Itau-Unibanco/NorBERTo-base",
+  "acc": 0.8970072269439697,
+  "f1": 0.8905988974739433,
+  "confusion_matrix": [
+    [
+      545,
+      36,
+      23
+    ],
+    [
+      22,
+      2699,
+      157
+    ],
+    [
+      18,
+      243,
+      1102
+    ]
+  ],
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "latencyMs": {
+    "classifyPerText": 21.69
+  }
+}

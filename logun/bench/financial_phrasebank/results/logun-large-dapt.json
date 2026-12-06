@@ -1,0 +1,31 @@
+{
+  "slug": "logun-large-dapt",
+  "model": "heitorrosa/logun-large@dapt",
+  "acc": 0.9186790585517883,
+  "f1": 0.9190688856857655,
+  "confusion_matrix": [
+    [
+      576,
+      16,
+      12
+    ],
+    [
+      12,
+      2733,
+      133
+    ],
+    [
+      9,
+      212,
+      1142
+    ]
+  ],
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "latencyMs": {
+    "classifyPerText": 31.92
+  }
+}

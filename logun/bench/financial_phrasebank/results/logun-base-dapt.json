@@ -1,0 +1,31 @@
+{
+  "slug": "logun-base-dapt",
+  "model": "heitorrosa/logun-base@dapt",
+  "acc": 0.8996904492378235,
+  "f1": 0.8955212969814292,
+  "confusion_matrix": [
+    [
+      550,
+      31,
+      23
+    ],
+    [
+      22,
+      2689,
+      167
+    ],
+    [
+      12,
+      231,
+      1120
+    ]
+  ],
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "latencyMs": {
+    "classifyPerText": 19.87
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "slug": "deb3rta-base",
+  "model": "higopires/DeB3RTa-base",
+  "acc": 0.7808049917221069,
+  "f1": 0.7171522281316581,
+  "confusion_matrix": [
+    [
+      340,
+      141,
+      123
+    ],
+    [
+      44,
+      2614,
+      220
+    ],
+    [
+      76,
+      458,
+      829
+    ]
+  ],
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "latencyMs": {
+    "classifyPerText": 11.85
+  }
+}

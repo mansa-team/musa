@@ -1,0 +1,31 @@
+{
+  "slug": "logun-large-sft",
+  "model": "heitorrosa/logun-large",
+  "acc": 0.9448916912078857,
+  "f1": 0.9471056420460817,
+  "confusion_matrix": [
+    [
+      589,
+      6,
+      9
+    ],
+    [
+      5,
+      2779,
+      94
+    ],
+    [
+      3,
+      150,
+      1210
+    ]
+  ],
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "latencyMs": {
+    "classifyPerText": 30.74
+  }
+}

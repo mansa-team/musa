@@ -1,0 +1,31 @@
+{
+  "slug": "modernbert-base",
+  "model": "answerdotai/ModernBERT-base",
+  "acc": 0.7948400974273682,
+  "f1": 0.7455979416308725,
+  "confusion_matrix": [
+    [
+      366,
+      174,
+      64
+    ],
+    [
+      43,
+      2613,
+      222
+    ],
+    [
+      49,
+      442,
+      872
+    ]
+  ],
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "latencyMs": {
+    "classifyPerText": 15.75
+  }
+}
