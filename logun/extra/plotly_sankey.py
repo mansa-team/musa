@@ -8,7 +8,6 @@ import json
 import logging
 import os
 
-import plot_style as ps
 import plotly.graph_objects as go
 
 logger = logging.getLogger(__name__)
@@ -18,32 +17,48 @@ OUT_DIR = os.path.join(os.path.dirname(EXTRA_DIR), "dataset", "data", "output")
 SFT_PNG = os.path.join(EXTRA_DIR, "flow-sft.png")
 DAPT_PNG = os.path.join(EXTRA_DIR, "flow-dapt.png")
 
-BLUE = ps.SANKEY_BLUE
-GREEN = ps.SANKEY_GREEN
-AMBER = ps.SANKEY_AMBER
-GREY = ps.SANKEY_GREY
-RED = ps.SANKEY_RED
+# --- mansa identity -------------------------------------------------------
+PAPER_BG = "#F4F5F0"
+FOREST = "#183D31"
+INK_SECOND = "#52685C"
+MIST = "#D9DFD1"
+LIME = "#DCE792"
+
+CANVAS = (1400, 700)
+FONT_SIZE = 16
+FONT_FAMILY = "Instrument Sans, Segoe UI, sans-serif"
 
 
-INK = ps.INK              # main-stream blue (marin-style monochrome)
-PAPER_LOSS = ps.PAPER     # loss / side-stream grey
-KEEP = ps.KEEP           # deliverable green
-DROP = ps.DROP           # rejected red
+def _rgba(hexColor, alpha):
+    h = hexColor.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return f"rgba({r}, {g}, {b}, {alpha})"
+
+# Consistent node / edge styling shared by both Sankeys.
+BLUE = _rgba(FOREST, 0.45)       # main stream flow
+GREEN = _rgba(FOREST, 0.60)      # deliverable (kept) flow
+AMBER = _rgba(INK_SECOND, 0.45)  # secondary / other flow
+GREY = _rgba(INK_SECOND, 0.30)   # filtered / side flow
+RED = _rgba(INK_SECOND, 0.55)    # rejected flow
+
+MAIN = FOREST       # main-stream node
+SIDE = MIST         # loss / side-stream node
+KEEP = LIME         # deliverable accent node
+DROP = INK_SECOND   # rejected node
 
 
-def sankey(nodes, xs, ys, sources, targets, values, colors, nodeColors,
-           title, out):
+def sankey(nodes, xs, ys, sources, targets, values, colors, nodeColors, out):
     fig = go.Figure(go.Sankey(
         arrangement="freeform",
         node=dict(label=nodes, x=xs, y=ys, pad=22, thickness=20,
                   color=nodeColors,
-                  line=dict(color=ps.TRANSPARENT, width=0)),
+                  line=dict(color=_rgba(FOREST, 0.0), width=0)),
         link=dict(source=sources, target=targets, value=values, color=colors),
     ))
-    fig.update_layout(title=dict(text=title, font=dict(size=ps.SANKEY_TITLE_SIZE, color=ps.INK_TEXT)),
-                      font=dict(size=ps.SANKEY_FONT_SIZE, color=ps.INK_TEXT),
-                      margin=dict(l=10, r=30, t=50, b=10),
-                      width=ps.SANKEY_SIZE[0], height=ps.SANKEY_SIZE[1])
+    fig.update_layout(font=dict(family=FONT_FAMILY, size=FONT_SIZE, color=FOREST),
+                      margin=dict(l=10, r=30, t=10, b=10),
+                      width=CANVAS[0], height=CANVAS[1],
+                      paper_bgcolor=PAPER_BG, plot_bgcolor=PAPER_BG)
     fig.write_image(out, scale=2)
     print(f"Saved {out}")
 
@@ -70,9 +85,8 @@ def sftFigure():
     values = [sft, fgs, twt, fgh, translated, dupes, translated,
               final, echoes + unmatched, kept, below]
     linkColors = [BLUE] * 5 + [GREY, BLUE, BLUE, GREY, GREEN, RED]
-    nodeColors = [INK] * 8 + [PAPER_LOSS, KEEP, DROP]
+    nodeColors = [MAIN] * 8 + [SIDE, KEEP, DROP]
     sankey(nodes, xs, ys, sources, targets, values, linkColors, nodeColors,
-           "SFT pipeline (rows) — concat, dedup, translate, score, 0.5 cut",
            SFT_PNG)
 
 
@@ -104,9 +118,8 @@ def daptFigure():
     values = ([chunks, filtered, retained, notsel, sel]
               + [cats[k] for k in top] + [other])
     linkColors = [BLUE, GREY, BLUE, GREY, BLUE] + [BLUE] * 5 + [AMBER]
-    nodeColors = [INK, INK, PAPER_LOSS, INK, PAPER_LOSS, INK] + [INK] * 5 + [PAPER_LOSS]
+    nodeColors = [MAIN, MAIN, SIDE, MAIN, SIDE, KEEP] + [MAIN] * 5 + [SIDE]
     sankey(nodes, xs, ys, sources, targets, values, linkColors, nodeColors,
-           "DAPT pipeline (chunks) — chunk, filter, DSIR-select, by category",
            DAPT_PNG)
 
 

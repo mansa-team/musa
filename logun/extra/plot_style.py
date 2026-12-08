@@ -57,21 +57,21 @@ if PAPER:
     # --- typography (fixed absolute points, identical on every canvas) ----
     FONT = "Instrument Sans" if _hasFont("Instrument Sans") else "DejaVu Sans"
     ANNOT_FONT = ("Newsreader" if _hasFont("Newsreader") else "DejaVu Serif")
-    SHARED_TITLE_SIZE = 18
-    TITLE_SIZE = 14          # panel title
-    LABEL_SIZE = 13          # axis label
-    TICK_SIZE = 10.5
-    LEGEND_SIZE = 10
-    ANNOT_SIZE = 9.5
+    SHARED_TITLE_SIZE = 20
+    TITLE_SIZE = 15          # panel title
+    LABEL_SIZE = 17          # axis label
+    TICK_SIZE = 15
+    LEGEND_SIZE = 14
+    ANNOT_SIZE = 14
 
     # --- grid / spines ----------------------------------------------------
-    GRID_ALPHA = 0.5
+    GRID_ALPHA = 0.6
     HIDDEN_SPINES = ("top", "right")
     HAIRLINE = 0.6
     STROKE = 0.8
     TICK_LEN = 3.5
-    LINE_W = 1.2
-    MARKER_SIZE = 3.5
+    LINE_W = 1.5
+    MARKER_SIZE = 4.2
     STAR_SIZE = MARKER_SIZE * 2.4
     MARKER_SMALL = 25
     MARKER_MEDIUM = 50
@@ -252,7 +252,7 @@ TITLE_RE = re.compile(
 
 APPROVED_AXIS_LABELS = frozenset({
     "EPOCHS", "STEPS", "LOSS", "MACRO-F1", "TRAIN ROWS",
-    "THROUGHPUT (TOK/S)", "EXPERIMENT", "SHARE", "PERPLEXITY",
+    "THROUGHPUT (TOK/S)", "EXPERIMENTS", "SHARE", "PERPLEXITY",
     "MASKED ACCURACY",
 })
 
@@ -667,12 +667,12 @@ def auditLayout(fig) -> list:
 
 
 def auditFonts(fig) -> list:
-    """Every text artist must be between 9 and 18 pt."""
+    """Every text artist must be between 10 and 26 pt."""
     bad = []
     for text in _textArtists(fig):
         size = text.get_fontsize()
-        if size < 9 - 1e-6 or size > 18 + 1e-6:
-            bad.append(f"font {size:g} pt outside 9-18: {text.get_text()!r}")
+        if size < 10 - 1e-6 or size > 26 + 1e-6:
+            bad.append(f"font {size:g} pt outside 10-26: {text.get_text()!r}")
     return bad
 
 

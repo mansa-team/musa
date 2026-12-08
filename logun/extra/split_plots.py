@@ -126,7 +126,7 @@ if __name__ == "__main__":
         colors[-1] = ps.LIGHT
 
     fig, (ax,) = ps.newFigure()
-    fig._left = 0.12
+    fig._left = 0.16
     panelDumbbell(ax, labels, totalShare, selShare, colors)
 
     ps.figureTitle(fig, "SFT DATA SHARE BY CATEGORY", center=True)

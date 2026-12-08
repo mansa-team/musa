@@ -24,8 +24,7 @@ for v in vals:
         last = v if last is None else max(last, v)
     best.append(last)
 
-n_new = sum("new-best" in n for n in notes)
-GREEN, DARK, GREY, RED = ps.KEEP, ps.TEXT, ps.NEUTRAL, ps.DROP
+GREEN, GREY, RED = ps.KEEP, ps.NEUTRAL, ps.DROP
 fig, (ax,) = ps.newFigure()
 ax.step(x_all, best, where="post", color=GREEN, linewidth=ps.STEP_W,
         label="Running best")
@@ -48,35 +47,41 @@ ax.axhspan(0, BAND, transform=ax.get_xaxis_transform(), color=ps.LIGHT,
 for x, v, k in zip(x_all, vals, kept):
     if v is None:
         ax.scatter([x], [0.025], transform=ax.get_xaxis_transform(),
-                   c=RED, marker="x", s=ps.MARKER_FAIL, zorder=4,
-                   label="Load-fail")
+                   c=RED, marker="x", s=ps.MARKER_FAIL, zorder=4)
     elif not k:
         ax.scatter([x], [0.025], transform=ax.get_xaxis_transform(),
-                   c=GREY, s=ps.MARKER_SMALL, zorder=3, label="Discarded")
+                   c=GREY, s=ps.MARKER_SMALL, zorder=3)
     else:
         ax.scatter([x], [v], c=GREEN, s=ps.MARKER_LARGE, edgecolors=ps.INK_TEXT,
-                   linewidths=ps.STROKE, zorder=4, label="Kept")
+                   linewidths=ps.STROKE, zorder=4)
 
-# Name the top three runs by throughput; everything else stays unlabeled.
-top3 = sorted([(v, x, name) for x, v, name in zip(x_all, vals, cfgs)
-               if v is not None], reverse=True)[:3]
-for rank, (v, x, name) in enumerate(top3):
-    dx, dy, ha, va = [(-8, 10, "right", "bottom"), (-8, 10, "right", "bottom"),
-                      (8, -14, "left", "top")][rank]
-    ax.annotate(f"{name} \u00b7 {v:.1f}", xy=(x, v),
-                xytext=(dx, dy), textcoords="offset points",
-                ha=ha, va=va, fontsize=ps.ANNOT_SIZE,
-                fontfamily=ps.ANNOT_FONT, fontstyle="italic", color=DARK)
-ax.text(0.01, 0.065, "failed / discarded", transform=ax.transAxes,
-        fontsize=ps.ANNOT_SIZE, color=GREY, fontfamily=ps.ANNOT_FONT,
-        fontstyle="italic", va="center")
-ps.style(ax, xlabel="Experiment",
+# Compact staggered name row: every run's TSV config, two rows deep.
+ax.set_xticks(x_all)
+short = [name.replace("dspark-draft", "dspark").replace("flash-attn-on", "flash-attn")
+         for name in cfgs]
+ax.set_xticklabels(short)
+for i, tick in enumerate(ax.get_xticklabels()):
+    if i % 2:
+        tick.set_y(-0.10)
+ps.style(ax, xlabel="Experiments",
          ylabel="Throughput (tok/s)")
 ps.figureTitle(ax, "AUTORESEARCH THROUGHPUT", center=False)
-ax.text(0.01, 0.96, "Experiment: autoresearch-results \u00b7 logun-base decode throughput\n"
-        f"{len(cfgs)} runs, {n_new} kept; linear y-axis zoomed to kept runs; failed / discarded in bottom band",
+ax.text(0.01, 0.96,
+        "linear y-axis zoomed to kept runs; failed and discarded runs sit in the bottom band",
         transform=ax.transAxes, fontsize=ps.ANNOT_SIZE, color=GREY,
         fontfamily=ps.ANNOT_FONT, fontstyle="italic", va="top")
-ps.legendBelow(fig, ax, ncol=3, pad=0.17)
+from matplotlib.lines import Line2D
+handles = [
+    Line2D([], [], color=GREEN, linewidth=ps.STEP_W, label="Running best"),
+    Line2D([], [], marker="o", color=GREEN, markeredgecolor=ps.INK_TEXT,
+           markeredgewidth=ps.STROKE, markersize=ps.msize(1.4),
+           linestyle="", label="Kept"),
+    Line2D([], [], marker="x", color=RED, markersize=ps.msize(1.2),
+           linestyle="", label="Load-fail"),
+    Line2D([], [], marker="o", color=GREY, markersize=ps.msize(1.1),
+           linestyle="", label="Discarded"),
+]
+ps.legendBelow(fig, ax, ncol=4, pad=0.17, handles=handles,
+               labels=[h.get_label() for h in handles])
 ps.save(fig, os.path.join(HERE, "autoresearch-progress.png"))
 print("saved")

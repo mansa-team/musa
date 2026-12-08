@@ -160,6 +160,20 @@ def checkIdentity() -> bool:
     return ok
 
 
+def checkTypeScale() -> bool:
+    """The absolute type scale stays inside the 10-26 pt print range."""
+    sizes = {"shared title": ps.SHARED_TITLE_SIZE, "panel title": ps.TITLE_SIZE,
+             "axis label": ps.LABEL_SIZE, "tick": ps.TICK_SIZE,
+             "legend": ps.LEGEND_SIZE, "annotation": ps.ANNOT_SIZE}
+    ok = True
+    for name, size in sizes.items():
+        if not 10 <= size <= 26:
+            ok = False
+            print(f"FAIL type size {name}: {size} outside 10-26")
+    print("TYPE_SCALE_OK" if ok else "TYPE_SCALE_FAIL")
+    return ok
+
+
 def checkFiles() -> bool:
     ok = True
     for stem, cls in EXPECTED:
@@ -298,7 +312,8 @@ def checkIndex() -> bool:
 
 
 if __name__ == "__main__":
-    results = [checkContrast(), checkGates(), checkFonts(), checkIdentity(),
+    results = [checkContrast(), checkGates(), checkFonts(), checkTypeScale(),
+               checkIdentity(),
                checkFiles(), checkLayout(), checkTitles(), checkTitleNames(),
                checkAxisLabels(), checkSources(), checkIndex()]
     sys.exit(0 if all(results) else 1)

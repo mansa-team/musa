@@ -34,7 +34,9 @@ def displayName(slug: str) -> str:
                 .replace("logun", "Logun")
                 .replace("finbert-ptbr", "FinBERT-PT")
                 .replace("deb3rta", "DeB3RTa")
-                .replace("-portuguese", "-pt"))
+                .replace("-portuguese", "-pt")
+                .replace("-large-pt", "-L")
+                .replace("-base-pt", "-B"))
     return name
 
 
@@ -54,7 +56,7 @@ def main() -> None:
     ax.set_yticks(list(ys))
     ax.set_yticklabels([displayName(r[0]) for r in rows])
     ax.invert_yaxis()
-    ax.set_xlim(0, max(r[1] for r in rows) * 1.30)
+    ax.set_xlim(0, max(r[1] for r in rows) * 1.45)
     for y, (_, f1, acc, _, _) in zip(ys, rows):
         # Outside the bar end with a 4 pt offset, so it never sits on an edge.
         ps.annot(ax, f"{f1:.4f} F1 / {acc:.4f} acc", (f1, y), xytext=(4, 0),
