@@ -8,39 +8,38 @@ Run: python logun/extra/plot_mlm_holdout.py
 import json
 from pathlib import Path
 
-import matplotlib.pyplot as plt
-
 import plot_style as ps
 
 HERE = Path(__file__).resolve().parent
 SCALES = [
     ("base", "holdout_mlm.json", "mlm-holdout-base.png",
-     [("base", "Base (NorBERTo-base)", ps.MODEL_COLORS["NorBERTo"]),
-      ("dapt", "DAPT (Logun-base)", ps.MODEL_COLORS["Logun"])]),
+     [("base", "Base", ps.MODEL_COLORS["NorBERTo"]),
+      ("dapt", "DAPT", ps.MODEL_COLORS["Logun"])]),
     ("large", "holdout_mlm_large.json", "mlm-holdout-large.png",
-     [("base", "Base (NorBERTo-large)", ps.MODEL_COLORS["NorBERTo"]),
-      ("dapt", "DAPT (Logun-large)", ps.MODEL_COLORS["Logun"])]),
+     [("base", "Base", ps.MODEL_COLORS["NorBERTo"]),
+      ("dapt", "DAPT", ps.MODEL_COLORS["Logun"])]),
 ]
 METRICS = [("loss", "Loss", "{:.4f}"), ("ppl", "Perplexity", "{:.2f}"),
            ("acc", "Masked accuracy", "{:.4f}")]
 
 
-def plotScale(data: dict, series: list, outPath: Path, title: str) -> None:
-    # Three panels on the shared single-panel canvas -> 1600x1120.
-    fig, axes = plt.subplots(1, len(METRICS), figsize=ps.SINGLE)
+def plotScale(data: dict, series: list, outPath: Path, scale: str) -> None:
+    fig, axes = ps.newFigure(len(METRICS))
+    fig._wspace = 0.22
+    labelSize = ps.ANNOT_SIZE + 2
     for ax, (key, metric, fmt) in zip(axes, METRICS):
         vals = [data[s][key] for s, _, _ in series]
-        bars = ax.bar(range(len(series)), vals,
-                      color=[c for _, _, c in series],
-                      edgecolor=ps.AXIS, linewidth=0.5)
+        bars = ps.bar(ax, range(len(series)), vals,
+                      color=[c for _, _, c in series])
         for bar, v in zip(bars, vals):
-            ax.text(bar.get_x() + bar.get_width() / 2, v, fmt.format(v),
-                    ha="center", va="bottom", fontsize=ps.ANNOT_SIZE,
-                    color=ps.TEXT)
+            ps.annot(ax, fmt.format(v), (bar.get_x() + bar.get_width() / 2, v),
+                     xytext=(0, 4), ha="center", va="bottom", size=labelSize)
         ax.set_xticks(range(len(series)))
-        ax.set_xticklabels([name for _, name, _ in series], rotation=15, ha="right")
-        ax.set_ylim(0, max(vals) * 1.18)
-        ps.style(ax, title=f"{metric} - {title}")
+        ax.set_xticklabels([ps.caps(name) for _, name, _ in series])
+        ax.set_ylim(0, max(vals) * 1.35)
+        ps.style(ax, ylabel=metric, gridAxis="y")
+        ps.sectionLabel(ax, metric, y=1.02)
+    ps.figureTitle(fig, f"LOGUN-{scale.upper()} \u00b7 MLM HOLDOUT METRICS", center=True)
     ps.save(fig, outPath)
 
 
@@ -48,7 +47,7 @@ def main() -> None:
     for scale, fileName, outName, series in SCALES:
         with open(HERE / fileName, encoding="utf-8") as handle:
             data = json.load(handle)
-        plotScale(data, series, HERE / outName, f"MLM holdout ({scale})")
+        plotScale(data, series, HERE / outName, scale)
         print(f"saved {outName}", flush=True)
 
 

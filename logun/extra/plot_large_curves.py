@@ -22,9 +22,8 @@ from huggingface_hub import hf_hub_download
 REPO = "heitorrosa/logun-large"
 OUT = Path(__file__).resolve().parent
 ENV = OUT.parent / ".env"
-# SFT train loss is logged summed over grad-accum micro-batches (same as plot_sft.py).
-GA = 16
 W = 20
+GA = 16  # SFT train loss is logged over grad-accum micro-batches; adjust it back
 
 FILES = {
     "dapt": "dapt/checkpoint-4362/trainer_state.json",
@@ -48,7 +47,7 @@ def loadHistory(key: str) -> list:
         return json.load(handle)["log_history"]
 
 
-def split(hist: list, scale: float) -> dict:
+def split(hist: list, scale: float = 1.0) -> dict:
     tr = sorted((e["epoch"], e["loss"] / scale, e["step"]) for e in hist
                 if "loss" in e and "eval_loss" not in e and "epoch" in e)
     evl = sorted((e["epoch"], e["eval_loss"], e["step"]) for e in hist
@@ -69,47 +68,54 @@ def drawLoss(ax, data: dict, title: str, color: str) -> None:
         smooth=W,
         evalEpochs=[t[0] for t in evl],
         evalLosses=[t[1] for t in evl],
-        title=title,
     )
+    if title:
+        ps.sectionLabel(ax, title)
     best = min(evl, key=lambda t: t[1])
     ps.star(ax, best[0], best[1], ps.LINEAGE_COLORS["DAPT-large"])
-    ax.annotate(f"min eval {best[1]:.4f}\nepoch {best[0]:.2f}", (best[0], best[1]),
-                textcoords="offset points", xytext=(8, 12),
-                fontsize=ps.ANNOT_SIZE)
+    ps.annotBest(ax, best[0], best[1],
+                 f"min eval {best[1]:.4f}\nepoch {best[0]:.2f}",
+                 color=ps.TEXT, mode="minimum")
 
 
 def main() -> None:
     loadToken()
     hist = {key: loadHistory(key) for key in FILES}
-    dapt = split(hist["dapt"], 1)
+    dapt = split(hist["dapt"])
     logun = split(hist["logun"], GA)
     norberto = split(hist["norberto"], GA)
 
     # 1. DAPT MLM loss only
     fig, (ax,) = ps.newFigure()
-    drawLoss(ax, dapt, "Logun-large DAPT (MLM)", ps.LINEAGE_COLORS["DAPT-large"])
+    drawLoss(ax, dapt, None, ps.LINEAGE_COLORS["DAPT-large"])
+    ps.figureTitle(ax, "LOGUN-LARGE \u00b7 DAPT LOSS VS EPOCHS", center=False)
+    ps.legendBelow(fig, ax, ncol=2, pad=0.17)
     ps.save(fig, OUT / "dapt-large-loss.png")
     print("saved dapt-large-loss.png", flush=True)
 
     # 2. DAPT+SFT run: loss + macro-F1
     fig, (axl, axf) = ps.newFigure(2)
-    drawLoss(axl, logun, "Logun-large SFT (DAPT + SFT): loss",
+    drawLoss(axl, logun, "LOSS",
              ps.LINEAGE_COLORS["Logun-large"])
     ps.f1Panel(axf, [t[0] for t in logun["f1"]], [t[1] for t in logun["f1"]],
-               ps.LINEAGE_COLORS["Logun-large"],
-               title="Logun-large SFT (DAPT + SFT): macro-F1",
-               annotateBest=True)
+               ps.LINEAGE_COLORS["Logun-large"], annotateBest=True)
+    ps.sectionLabel(axf, "MACRO-F1")
+    
+    ps.figureTitle(fig, "LOGUN-LARGE \u00b7 SFT LOSS AND F1", center=True)
+    ps.legendBelow(fig, axl, ncol=2, pad=0.17)
     ps.save(fig, OUT / "logun-large-loss-f1.png")
     print("saved logun-large-loss-f1.png", flush=True)
 
     # 3. no-DAPT run: loss + macro-F1
     fig, (axl, axf) = ps.newFigure(2)
-    drawLoss(axl, norberto, "NorBERTo-large SFT (no DAPT): loss",
+    drawLoss(axl, norberto, "LOSS",
              ps.LINEAGE_COLORS["NorBERTo-large"])
     ps.f1Panel(axf, [t[0] for t in norberto["f1"]], [t[1] for t in norberto["f1"]],
-               ps.LINEAGE_COLORS["NorBERTo-large"],
-               title="NorBERTo-large SFT (no DAPT): macro-F1",
-               annotateBest=True)
+               ps.LINEAGE_COLORS["NorBERTo-large"], annotateBest=True)
+    ps.sectionLabel(axf, "MACRO-F1")
+    
+    ps.figureTitle(fig, "NORBERTO-LARGE \u00b7 SFT LOSS AND F1", center=True)
+    ps.legendBelow(fig, axl, ncol=2, pad=0.17)
     ps.save(fig, OUT / "norberto-large-loss-f1.png")
     print("saved norberto-large-loss-f1.png", flush=True)
 

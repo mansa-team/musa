@@ -15,6 +15,7 @@ _key = sys.argv[1] if len(sys.argv) > 1 else "logun"
 if _key not in LINEAGES:
     raise SystemExit(f"unknown lineage {_key!r}; expected 'logun' or 'norberto'")
 LINEAGE = LINEAGES[_key]
+MODEL = "NORBERTO-BASE" if _key == "norberto" else "LOGUN-BASE"
 RUN = LINEAGE["run"]
 GA, W = 16, 20
 OUT = Path(__file__).resolve().parent
@@ -57,21 +58,23 @@ def main():
     ps.f1Panel(ax, xs, ys, COLOR, label=f"best macro-F1 {best[1]:.4f}",
                title=LINEAGE["title"])
     ps.star(ax, best[0], best[1], COLOR)
-    ax.legend()
+    ps.figureTitle(ax, f"{MODEL} \u00b7 HERO F1 VS STEPS", center=False)
+    ps.legendBelow(fig, ax, ncol=1, pad=0.14)
     ps.save(fig, OUT / (LINEAGE["outPrefix"] + "hero-f1-vs-steps.png"))
     print("saved hero-f1-vs-steps.png", flush=True)
 
     fig, (ax,) = ps.newFigure()  # (b) loss vs epochs, linear y
     ps.lossPanel(ax, [t[2] for t in tr], [t[1] for t in tr], COLOR,
-                 label=f"train (mean{W})", smooth=W,
+                 label=f"train (/16, mean{W})", smooth=W,
                  evalEpochs=[t[0] for t in evl],
                  evalLosses=[t[1] for t in evl], evalLabel="eval",
                  title=LINEAGE["title"],
-                 ylabel="Loss (train loss_true = logged/16; eval eval_loss)")
+                 ylabel="Loss")
     m = [t for t in evl if t[2] == best[0]]
     if m:
         ps.star(ax, m[0][0], m[0][1], COLOR)
-    ax.legend()
+    ps.figureTitle(ax, f"{MODEL} \u00b7 HERO LOSS VS EPOCHS", center=False)
+    ps.legendBelow(fig, ax, ncol=2, pad=0.17)
     ps.save(fig, OUT / (LINEAGE["outPrefix"] + "hero-loss-vs-epochs.png"))
     print("saved hero-loss-vs-epochs.png", flush=True)
 

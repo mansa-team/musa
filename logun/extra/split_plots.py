@@ -18,24 +18,32 @@ CATEGORIES_PLOT = os.path.join(
 )
 TOP_N = 10
 
+# Hue-separated categorical colors for the selected dots (dark enough to read
+# on the paper background); "Other" stays neutral.
+CATEGORY_COLORS = [
+    "#183D31", "#4E6E7A", "#A8673F", "#7C9522", "#7A4E8C",
+    "#2E7D8F", "#8C6D31", "#B05A78", "#4F7F3A", "#8C5A2B",
+    "#6B6B6B",
+]
+
 # Long Portuguese CVM category names, matched on ASCII-safe fragments because
 # the upstream JSON stores them with broken accent encoding.
 SHORT_LABELS = [
-    ("dados econ", "Financial data"),
-    ("comunicado ao mercado", "Market notice"),
-    ("recupera", "Judicial recovery"),
+    ("dados econ", "Financial"),
+    ("comunicado ao mercado", "Mkt notice"),
+    ("recupera", "Judicial"),
     ("estatuto social", "Bylaws"),
-    ("aviso aos", "Shareholder notice"),
-    ("acordo de acionistas", "Shareholder agreement"),
-    ("cdigo de conduta", "Code of conduct"),
-    ("divulga", "Disclosure policy"),
-    ("sustentabilidade", "Sustainability report"),
-    ("partes relacionadas", "Related-party tx"),
-    ("remunera", "Share-based pay"),
-    ("regimento interno", "Committee rules"),
-    ("negocia", "Trading policy"),
-    ("governana", "Governance letter"),
-    ("fato relevante", "Material fact"),
+    ("aviso aos", "Sh. notice"),
+    ("acordo de acionistas", "Sh. agreement"),
+    ("cdigo de conduta", "Code conduct"),
+    ("divulga", "Disclosure"),
+    ("sustentabilidade", "Sustain."),
+    ("partes relacionadas", "Related"),
+    ("remunera", "Share-based"),
+    ("regimento interno", "Committee"),
+    ("negocia", "Trading"),
+    ("governana", "Governance"),
+    ("fato relevante", "Material"),
 ]
 
 
@@ -81,20 +89,27 @@ def topCategories(totals: dict, selected: dict) -> tuple:
 
 
 def panelDumbbell(ax, labels, totalShare, selShare, colors) -> None:
+    from matplotlib.lines import Line2D
     yPos = list(range(len(labels)))[::-1]
-    for y, tot, sel, color in zip(yPos, totalShare, selShare, colors):
-        ax.plot([tot, sel], [y, y], color=ps.LIGHT, linewidth=2.0, zorder=1)
-        ax.scatter(tot, y, color=ps.NEUTRAL, s=70, zorder=2)
-        ax.scatter(sel, y, color=color, s=70, zorder=3, edgecolor=ps.WHITE, linewidth=0.8)
+    for i, (y, tot, sel, color) in enumerate(zip(yPos, totalShare, selShare, colors)):
+        ax.plot([tot, sel], [y, y], color=ps.LIGHT, linewidth=ps.LINE_W, zorder=1)
+        ax.scatter(tot, y, color=ps.NEUTRAL, s=ps.MARKER_MEDIUM, marker=ps.marker(i), zorder=2)
+        ax.scatter(sel, y, color=color, s=ps.MARKER_LARGE, marker=ps.marker(i),
+                   zorder=3, edgecolor=ps.FOREST, linewidth=ps.THIN_W)
 
     ax.set_yticks(yPos)
     ax.set_yticklabels(labels)
-    ps.style(ax, xlabel="share")
-    ax.set_title("Full-pool vs selected share per category", loc="left")
+    ps.style(ax, title="Full-pool vs selected share per category", xlabel="Share")
     ax.grid(axis="x", zorder=0)
-    ax.scatter([], [], color=ps.NEUTRAL, s=70, label="full pool")
-    ax.scatter([], [], color=ps.INK, s=70, label="selected")
-    ax.legend(loc="lower right", frameon=False)
+
+    # Legend mirrors the actual per-row markers and colors.
+    handles = [Line2D([], [], marker="o", color=ps.NEUTRAL, linestyle="",
+                      markersize=ps.msize(1.15), label="full pool")]
+    for i, (label, color) in enumerate(zip(labels, colors)):
+        handles.append(Line2D([], [], marker=ps.marker(i), color=color,
+                              linestyle="", markersize=ps.msize(1.4), label=label))
+    ps.legendBelow(ax.figure, ax, ncol=3, pad=0.24,
+                   handles=handles, labels=[h.get_label() for h in handles])
 
 
 if __name__ == "__main__":
@@ -106,14 +121,15 @@ if __name__ == "__main__":
     )
     os.makedirs(os.path.dirname(CATEGORIES_PLOT), exist_ok=True)
 
-    colors = [ps.variant(ps.INK, i, len(labels)) for i in range(len(labels))]
+    colors = [CATEGORY_COLORS[i % len(CATEGORY_COLORS)] for i in range(len(labels))]
     if labels[-1] == "Other":
         colors[-1] = ps.LIGHT
 
     fig, (ax,) = ps.newFigure()
+    fig._left = 0.12
     panelDumbbell(ax, labels, totalShare, selShare, colors)
 
-    fig.suptitle("DSIR: full pool vs selected by category", fontsize=ps.TITLE_SIZE)
+    ps.figureTitle(fig, "SFT DATA SHARE BY CATEGORY", center=True)
     ps.save(fig, CATEGORIES_PLOT, rect=(0, 0, 1, 0.98))
 
     print(f"Saved {CATEGORIES_PLOT}")
