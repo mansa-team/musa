@@ -19,6 +19,10 @@ Multi-panel: 14x7 in = 2240x1120 px. No PDF is produced.
 | dapt-large-loss.png | single | 1600x1120 |
 | logun-large-loss-f1.png | double | 2240x1120 |
 | norberto-large-loss-f1.png | double | 2240x1120 |
+| logun-base-loss-f1.png | double | 2240x1120 |
+| norberto-base-loss-f1.png | double | 2240x1120 |
+| logun-base-hero-loss-f1.png | double | 2240x1120 |
+| norberto-base-hero-loss-f1.png | double | 2240x1120 |
 | mlm-holdout-base.png | double | 2240x1120 |
 | mlm-holdout-large.png | double | 2240x1120 |
 | bench-ranking.png | single | 1600x1120 |

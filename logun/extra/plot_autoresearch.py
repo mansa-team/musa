@@ -54,6 +54,9 @@ for x, v, k in zip(x_all, vals, kept):
     else:
         ax.scatter([x], [v], c=GREEN, s=ps.MARKER_LARGE, edgecolors=ps.INK_TEXT,
                    linewidths=ps.STROKE, zorder=4)
+        if v == keptVals[-1]:
+            ps.annot(ax, f"best {v:.1f}", (x, v), xytext=(-10, 10),
+                     ha="right", va="bottom", color=ps.TEXT, boxed=False)
 
 # Compact staggered name row: every run's TSV config, two rows deep.
 ax.set_xticks(x_all)

@@ -58,6 +58,8 @@ def main():
     ps.f1Panel(ax, xs, ys, COLOR, label=f"best macro-F1 {best[1]:.4f}",
                title=LINEAGE["title"])
     ps.star(ax, best[0], best[1], COLOR)
+    ps.annotBest(ax, best[0], best[1], f"best {best[1]:.4f}",
+                 color=ps.TEXT, mode="best")
     ps.figureTitle(ax, f"{MODEL} \u00b7 HERO F1 VS STEPS", center=False)
     ps.legendBelow(fig, ax, ncol=1, pad=0.14)
     ps.save(fig, OUT / (LINEAGE["outPrefix"] + "hero-f1-vs-steps.png"))
@@ -70,13 +72,38 @@ def main():
                  evalLosses=[t[1] for t in evl], evalLabel="eval",
                  title=LINEAGE["title"],
                  ylabel="Loss")
-    m = [t for t in evl if t[2] == best[0]]
-    if m:
-        ps.star(ax, m[0][0], m[0][1], COLOR)
+    mel = min(evl, key=lambda t: t[1])
+    ps.star(ax, mel[0], mel[1], COLOR)
+    ps.annotBest(ax, mel[0], mel[1], f"min eval {mel[1]:.4f}",
+                 color=ps.TEXT, mode="minimum")
     ps.figureTitle(ax, f"{MODEL} \u00b7 HERO LOSS VS EPOCHS", center=False)
     ps.legendBelow(fig, ax, ncol=2, pad=0.17)
     ps.save(fig, OUT / (LINEAGE["outPrefix"] + "hero-loss-vs-epochs.png"))
     print("saved hero-loss-vs-epochs.png", flush=True)
+
+    # (c) hero merged: loss vs epochs + macro-F1 vs steps, one double canvas
+    fig, (axl, axf) = ps.newFigure(2)
+    ps.lossPanel(axl, [t[2] for t in tr], [t[1] for t in tr], COLOR,
+                 label=f"train (/16, mean{W})", smooth=W,
+                 evalEpochs=[t[0] for t in evl],
+                 evalLosses=[t[1] for t in evl], evalLabel="eval",
+                 ylabel="Loss")
+    mel = min(evl, key=lambda t: t[1])
+    ps.star(axl, mel[0], mel[1], COLOR)
+    ps.annotBest(axl, mel[0], mel[1],
+                 f"min eval {mel[1]:.4f}\nepoch {mel[0]:.2f}",
+                 color=ps.TEXT, mode="minimum")
+    ps.sectionLabel(axl, "LOSS VS EPOCHS")
+    ps.f1Panel(axf, xs, ys, COLOR)
+    ps.star(axf, best[0], best[1], COLOR)
+    ps.annotBest(axf, best[0], best[1],
+                 f"best {best[1]:.4f}\nstep {best[0]}",
+                 color=ps.TEXT, mode="best")
+    ps.sectionLabel(axf, "MACRO-F1 VS STEPS")
+    ps.figureTitle(fig, f"{MODEL} \u00b7 HERO LOSS AND F1", center=True)
+    ps.legendBelow(fig, axl, ncol=2, pad=0.17)
+    ps.save(fig, OUT / (LINEAGE["outPrefix"] + "hero-loss-f1.png"))
+    print("saved hero-loss-f1.png", flush=True)
 
 
 if __name__ == "__main__":

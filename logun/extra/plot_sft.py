@@ -86,6 +86,10 @@ def main():
                    linestyle=ps.GATE_STYLES[LABELS[run]][0],
                    marker=ps.GATE_STYLES[LABELS[run]][1])
         ps.star(ax, best[0], best[1], COLORS[run])
+    champ = max(RUNS, key=lambda r: parsed[r][3][1])
+    cb = parsed[champ][3]
+    ps.annotBest(ax, cb[0], cb[1], f"best {cb[1]:.4f}\n{LABELS[champ]}",
+                 color=ps.TEXT, mode="best")
     ps.figureTitle(ax, f"{MODEL} \u00b7 SFT F1 VS STEPS", center=False)
     ps.legendBelow(fig, ax, ncol=2, pad=0.19)
     ps.save(fig, OUT / (outPrefix + "f1-vs-steps.png"))
@@ -103,6 +107,10 @@ def main():
                 markersize=ps.MARKER_SIZE * 1.15)
         mel = min(evl, key=lambda t: t[1])
         ps.star(ax, mel[0], mel[1], c)
+    minLines = "\n".join(f"{LABELS[r]} {min(t[1] for t in parsed[r][2]):.3f}"
+                         for r in RUNS)
+    ps.annot(ax, minLines, (0.98, 0.97), xytext=(0.98, 0.97),
+             textcoords="axes fraction", ha="right", va="top", color=ps.TEXT)
     ps.style(ax, xlabel="Epochs", ylabel="Loss")
     ps.figureTitle(ax, f"{MODEL} \u00b7 SFT LOSS VS EPOCHS", center=False)
     ps.legendBelow(fig, ax, ncol=4, pad=0.27,
@@ -138,11 +146,47 @@ def main():
     ax.set_xscale("log")
     ps.style(ax, xlabel="Train rows",
              ylabel="Macro-F1")
+    pointLines = "\n".join(f"{LABELS[r]} {parsed[r][3][1]:.3f}" for r in RUNS)
+    ps.annot(ax, pointLines + f"\nF1 = {a:.3f} {b:+.3f} log10(N)",
+             (0.02, 0.04), xytext=(0.02, 0.04),
+             textcoords="axes fraction", ha="left", va="bottom", color=ps.TEXT)
     ax.grid(True, which="both", axis="y", alpha=ps.GRID_ALPHA, color=ps.GRID)
     ps.figureTitle(ax, f"{MODEL} \u00b7 BEST-F1 VS TRAIN ROWS", center=False)
     ps.legendBelow(fig, ax, ncol=2, pad=0.22)
     ps.save(fig, OUT / (outPrefix + "scaling-f1.png"))
     print(f"saved {outPrefix}scaling-f1.png", flush=True)
+
+
+    # (4) combined loss + F1 on one double canvas
+    fig, (axl, axf) = ps.newFigure(2)
+    for run in RUNS:
+        tr, evf, evl, best, _ = parsed[run]
+        c, mk = COLORS[run], ps.GATE_STYLES[LABELS[run]][1]
+        axl.plot([t[2] for t in tr], ps.roll([t[1] for t in tr], 20), color=c,
+                 linestyle="-", linewidth=ps.LINE_W, label=LABELS[run])
+        axl.plot([t[0] for t in evl], [t[1] for t in evl], color=c,
+                 linestyle="--", linewidth=ps.LINE_W, marker=mk,
+                 markersize=ps.MARKER_SIZE * 1.15)
+        mel = min(evl, key=lambda t: t[1])
+        ps.star(axl, mel[0], mel[1], c)
+        xs, ys = zip(*evf)
+        ps.f1Panel(axf, xs, ys, c,
+                   linestyle=ps.GATE_STYLES[LABELS[run]][0], marker=mk)
+        ps.star(axf, best[0], best[1], c)
+    allMin = min((t for r in RUNS for t in parsed[r][2]), key=lambda t: t[1])
+    ps.annotBest(axl, allMin[0], allMin[1], f"min eval {allMin[1]:.4f}",
+                 color=ps.TEXT, mode="minimum")
+    allBest = max((parsed[r][3] for r in RUNS), key=lambda t: t[1])
+    ps.annotBest(axf, allBest[0], allBest[1], f"best {allBest[1]:.4f}",
+                 color=ps.TEXT, mode="best")
+    ps.style(axl, xlabel="Epochs", ylabel="Loss")
+    ps.sectionLabel(axl, "LOSS VS EPOCHS")
+    ps.sectionLabel(axf, "MACRO-F1 VS STEPS")
+    ps.figureTitle(fig, f"{MODEL} \u00b7 SFT LOSS AND F1", center=True)
+    ps.legendBelow(fig, axl, ncol=2, pad=0.17,
+                   title="solid train (mean20) \u00b7 dashed eval")
+    ps.save(fig, OUT / (outPrefix + "loss-f1.png"))
+    print(f"saved {outPrefix}loss-f1.png", flush=True)
 
 
 if __name__ == "__main__":

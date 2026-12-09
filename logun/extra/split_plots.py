@@ -96,11 +96,13 @@ def panelDumbbell(ax, labels, totalShare, selShare, colors) -> None:
         ax.scatter(tot, y, color=ps.NEUTRAL, s=ps.MARKER_MEDIUM, marker=ps.marker(i), zorder=2)
         ax.scatter(sel, y, color=color, s=ps.MARKER_LARGE, marker=ps.marker(i),
                    zorder=3, edgecolor=ps.FOREST, linewidth=ps.THIN_W)
+        ps.annot(ax, f"{sel:.2f}", (max(tot, sel), y), xytext=(4, 0),
+                 ha="left", va="center", color=ps.TEXT, boxed=False)
 
     ax.set_yticks(yPos)
     ax.set_yticklabels(labels)
-    ps.style(ax, title="Full-pool vs selected share per category", xlabel="Share")
-    ax.grid(axis="x", zorder=0)
+    ps.style(ax, title="Full-pool vs selected share per category", xlabel="Share",
+             gridAxis=None)
 
     # Legend mirrors the actual per-row markers and colors.
     handles = [Line2D([], [], marker="o", color=ps.NEUTRAL, linestyle="",
@@ -128,6 +130,7 @@ if __name__ == "__main__":
     fig, (ax,) = ps.newFigure()
     fig._left = 0.16
     panelDumbbell(ax, labels, totalShare, selShare, colors)
+    ax.set_xlim(0, 1.15)
 
     ps.figureTitle(fig, "SFT DATA SHARE BY CATEGORY", center=True)
     ps.save(fig, CATEGORIES_PLOT, rect=(0, 0, 1, 0.98))
